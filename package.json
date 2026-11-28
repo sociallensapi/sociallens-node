@@ -1,0 +1,22 @@
+{
+  "name": "sociallens",
+  "version": "0.1.0",
+  "description": "Official Node.js client for the SocialLens API: public social media profile, post and comment data from 9 networks as JSON.",
+  "main": "./src/index.cjs",
+  "module": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs",
+      "require": "./src/index.cjs"
+    }
+  },
+  "files": ["src", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/" },
+  "keywords": ["sociallens", "social media api", "follower count", "instagram", "tiktok", "youtube", "x", "reddit", "linkedin", "threads", "pinterest", "facebook"],
+  "homepage": "https://sociallens.dev/docs",
+  "license": "MIT",
+  "sideEffects": false
+}

@@ -9,7 +9,7 @@ const {
 
 const PROFILE = {
   exists: true, username: 'nasa', platform: 'instagram', private: false,
-  followers: 104237805, followers_rounded: 104237805, is_exact: true,
+  followers: 104237805, is_exact: true,
   fetched_at: '2026-11-24T19:35:58Z', credits: { source: 'paid', charged: 1, balance: 7999 },
 };
 

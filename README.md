@@ -94,6 +94,7 @@ if (!profile.exists) {
 
 - `exists: false` is a result, not an exception.
 - `is_exact` is `false` when the network only publishes a rounded number, for example YouTube subscribers.
+- `followers_rounded` is the figure the public page shows. It is returned only when it differs from `followers` (for example TikTok, where the page shows 97.1M while `followers` is exact); when the two would be equal it is omitted, so read `followers`.
 - A counter the network does not publish is `null`, never `0`.
 - `fetched_at` is the time of the read, in UTC.
 - `credits` shows what the call charged and the balance left.

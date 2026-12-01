@@ -1,6 +1,6 @@
 # SocialLens Node.js SDK
 
-Official Node.js client for the [SocialLens API](https://sociallens.dev/docs). It reads public profile, post and comment data from 9 social networks (Instagram, TikTok, YouTube, X, Facebook, LinkedIn, Threads, Pinterest and Reddit) and returns the API's JSON unchanged.
+Official Node.js client for the [SocialLens API](https://sociallens.dev/docs). It reads public profiles from 17 social networks, plus posts, comments, search, ad library, video transcripts, creator emails and audience demographics, and returns the API's JSON unchanged.
 
 - One request format for every network.
 - Public data only. No login to any social account.
@@ -32,6 +32,9 @@ const page = await client.profilePosts('youtube', 'mkbhd', { limit: 5 });
 for (const item of page.posts) {
   console.log(item.published_at, item.likes, item.views);
 }
+
+const ads = await client.adsSearch('facebook', 'nike'); // ad library: Facebook, LinkedIn, TikTok, Google
+console.log(ads.count, 'ads found');
 ```
 
 CommonJS works too:
@@ -47,14 +50,19 @@ Get a free key at https://sociallens.dev/register. Keep the key on the server: d
 | Method | Endpoint | Networks |
 | --- | --- | --- |
 | `ping()` | `GET /v1/ping` | Checks the key. Free |
-| `profile(platform, username, options)` | `GET /v1/profile` | All 9 |
-| `post(platform, url, options)` | `GET /v1/post` | All except LinkedIn |
-| `profilePosts(platform, username, options)` | `GET /v1/profile-posts` | All 9 |
+| `profile(platform, username, options)` | `GET /v1/profile` | All 17 |
+| `post(platform, url, options)` | `GET /v1/post` | All except LinkedIn (8) |
+| `profilePosts(platform, username, options)` | `GET /v1/profile-posts` | 9 core networks |
 | `postComments(platform, url, options)` | `GET /v1/post-comments` | TikTok, Instagram, YouTube, Facebook, Reddit |
 | `followers(username, options)` | `GET /v1/followers` | TikTok |
 | `following(username, options)` | `GET /v1/following` | TikTok |
+| `search(platform, query, options)` | `GET /v1/search` | TikTok, Instagram, Threads |
+| `postTranscript(platform, url, options)` | `GET /v1/post-transcript` | YouTube, TikTok, Instagram, X, Reddit, Facebook, Rumble |
+| `demographics(platform, username, options)` | `GET /v1/demographics` | TikTok |
+| `emails(platform, username, options)` | `GET /v1/emails` | Instagram, TikTok, YouTube, X, Facebook (2 credits) |
+| `adsSearch(platform, query, options)` | `GET /v1/ads-search` | Facebook, LinkedIn, TikTok, Google |
 
-`platform` is one of `tiktok`, `instagram`, `youtube`, `facebook`, `x`, `reddit`, `linkedin`, `threads`, `pinterest`. The same list is exported as `PLATFORMS`, and `COVERAGE` maps each method to the networks it supports.
+`profile` accepts all 17 networks: `tiktok`, `instagram`, `youtube`, `facebook`, `x`, `reddit`, `linkedin`, `threads`, `pinterest`, `telegram`, `bluesky`, `truthsocial`, `cosmos`, `soundcloud`, `kwai`, `github`, `spotify`. The 8 newest support the profile endpoint only; the richer endpoints cover the 9 core networks (exported as `CORE_PLATFORMS`). The full list is `PLATFORMS`, and `COVERAGE` maps each method to the networks it supports.
 
 Options:
 
@@ -62,7 +70,9 @@ Options:
 - `cacheMaxAge: '1d'` (or `3d`, `7d`, `14d`, `30d`) lets the source answer from its own stored copy.
 - `limit` on `profilePosts` (1 to 50, default 10) and `postComments` (1 to 100, default 20). It trims the page.
 - `type: 'person'` on `profile` reads a LinkedIn person when the username is a name. The default is a company. A full LinkedIn URL needs no `type`.
-- `cursor` on `followers` and `following`: the `next_cursor` of the previous page.
+- `type: 'users'` (default) or `type: 'videos'` on `search`.
+- `country: 'US'` on `adsSearch` filters Facebook ads by market (a two letter code, Facebook only).
+- `cursor` on `followers`, `following`, `search` and `adsSearch`: the `next_cursor` or `cursor` of the previous page.
 
 `username` is the public handle, with or without the `@`. On Reddit it is the subreddit name. Facebook and LinkedIn also accept the full URL.
 

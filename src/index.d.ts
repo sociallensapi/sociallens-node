@@ -2,7 +2,16 @@
 
 export type Platform =
   | 'tiktok' | 'instagram' | 'youtube' | 'facebook' | 'x'
-  | 'reddit' | 'linkedin' | 'threads' | 'pinterest';
+  | 'reddit' | 'linkedin' | 'threads' | 'pinterest'
+  | 'telegram' | 'bluesky' | 'truthsocial' | 'cosmos'
+  | 'soundcloud' | 'kwai' | 'github' | 'spotify';
+
+/** Networks /v1/search covers. */
+export type SearchPlatform = 'tiktok' | 'instagram' | 'threads';
+/** Networks /v1/post-transcript covers. */
+export type TranscriptPlatform = 'youtube' | 'tiktok' | 'instagram' | 'x' | 'reddit' | 'facebook' | 'rumble';
+/** Networks /v1/ads-search covers. */
+export type AdsPlatform = 'facebook' | 'linkedin' | 'tiktok' | 'google';
 
 export type CacheMaxAge = '1d' | '3d' | '7d' | '14d' | '30d';
 
@@ -188,6 +197,95 @@ export interface Ping {
   user_id: number;
 }
 
+/** /v1/search. One page of matching profiles (type 'users') or posts (type 'videos'). */
+export interface SearchResults {
+  query: string;
+  platform: Platform;
+  type: 'users' | 'videos';
+  count: number;
+  results: Array<Record<string, unknown>>;
+  cursor?: string | null;
+  has_more?: boolean;
+  [field: string]: unknown;
+}
+
+export interface TranscriptSegment {
+  text: string;
+  start_ms: number;
+  end_ms: number;
+  start_text?: string;
+  [field: string]: unknown;
+}
+
+/** /v1/post-transcript. `text` is null when the video has no captions; `exists` stays true. */
+export interface Transcript extends Envelope {
+  url?: string;
+  language?: string | null;
+  text?: string | null;
+  segments?: TranscriptSegment[];
+  segment_count?: number;
+  note?: string;
+  [field: string]: unknown;
+}
+
+export interface LocationShare {
+  country: string;
+  country_code: string;
+  count: number;
+  percentage: number;
+}
+
+/** /v1/demographics. A profile's audience by country. TikTok only. */
+export interface Demographics extends Envelope {
+  username?: string;
+  locations?: LocationShare[];
+  location_count?: number;
+  note?: string;
+  [field: string]: unknown;
+}
+
+export interface CreatorEmail {
+  email: string;
+  sources?: string[];
+}
+
+/** /v1/emails. Public contact data of a creator. Costs 2 credits. */
+export interface Emails extends Envelope {
+  username?: string;
+  url?: string;
+  emails?: CreatorEmail[];
+  email_count?: number;
+  websites?: string[];
+  linked_profiles?: string[];
+  partial?: boolean;
+  note?: string;
+  [field: string]: unknown;
+}
+
+/** /v1/ads-search. One page of public ads, or advertisers on Google. */
+export interface AdsSearchResults {
+  query: string;
+  platform: Platform;
+  count: number;
+  total_estimate?: number;
+  results: Array<Record<string, unknown>>;
+  cursor?: string | null;
+  has_more?: boolean;
+  [field: string]: unknown;
+}
+
+export interface SearchOptions {
+  /** 'users' (default) finds profiles; 'videos' finds content (TikTok). */
+  type?: 'users' | 'videos';
+  cursor?: string;
+}
+
+export interface AdsSearchOptions {
+  /** Two letter country code, Facebook only. Defaults to US. */
+  country?: string;
+  cursor?: string;
+}
+
 export interface ClientOptions {
   baseUrl?: string;
   /** Milliseconds to wait for one HTTP answer. Default 60000. */
@@ -229,7 +327,7 @@ export class SocialLens {
   maxRetryDelay: number;
   /** GET /v1/ping. Free. */
   ping(): Promise<Ping>;
-  /** GET /v1/profile. All 9 platforms. */
+  /** GET /v1/profile. All 17 platforms (the 8 newest are profile only). */
   profile(platform: Platform, username: string, options?: ProfileOptions): Promise<Profile | LinkedInCompany | Subreddit>;
   /** GET /v1/post. All platforms except LinkedIn. */
   post(platform: Platform, url: string, options?: ReadOptions): Promise<Post>;
@@ -241,6 +339,16 @@ export class SocialLens {
   followers(username: string, options?: FollowOptions): Promise<FollowList>;
   /** GET /v1/following. TikTok only. */
   following(username: string, options?: FollowOptions): Promise<FollowList>;
+  /** GET /v1/search. Find profiles or content by keyword. TikTok, Instagram, Threads. */
+  search(platform: SearchPlatform, query: string, options?: SearchOptions): Promise<SearchResults>;
+  /** GET /v1/post-transcript. YouTube, TikTok, Instagram, X, Reddit, Facebook, Rumble. */
+  postTranscript(platform: TranscriptPlatform, url: string, options?: ReadOptions): Promise<Transcript>;
+  /** GET /v1/demographics. A profile's audience by country. TikTok only. */
+  demographics(platform: Platform, username: string, options?: ReadOptions): Promise<Demographics>;
+  /** GET /v1/emails. Public contact emails of a creator. Costs 2 credits. */
+  emails(platform: Platform, username: string, options?: ReadOptions): Promise<Emails>;
+  /** GET /v1/ads-search. Facebook, LinkedIn, TikTok (ads) and Google (advertisers). */
+  adsSearch(platform: AdsPlatform, query: string, options?: AdsSearchOptions): Promise<AdsSearchResults>;
 }
 
 export default SocialLens;
@@ -248,8 +356,9 @@ export default SocialLens;
 export const VERSION: string;
 export const DEFAULT_BASE_URL: string;
 export const PLATFORMS: readonly Platform[];
+export const CORE_PLATFORMS: readonly Platform[];
 export const CACHE_MAX_AGE: readonly CacheMaxAge[];
-export const COVERAGE: Readonly<Record<'profile' | 'post' | 'profilePosts' | 'postComments' | 'followers' | 'following', readonly Platform[]>>;
+export const COVERAGE: Readonly<Record<'profile' | 'post' | 'profilePosts' | 'postComments' | 'followers' | 'following' | 'search' | 'postTranscript' | 'demographics' | 'emails' | 'adsSearch', readonly string[]>>;
 
 export class SocialLensError extends Error {}
 

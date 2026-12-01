@@ -5,6 +5,7 @@ export const {
   VERSION,
   DEFAULT_BASE_URL,
   PLATFORMS,
+  CORE_PLATFORMS,
   COVERAGE,
   CACHE_MAX_AGE,
   SocialLensError,

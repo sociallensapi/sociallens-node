@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   SocialLens, APIError, APIConnectionError, AuthenticationError, InsufficientCreditsError,
-  NotAvailableError, RateLimitError, SourceUnavailableError, AccountBusyError, PLATFORMS, COVERAGE,
+  NotAvailableError, RateLimitError, SourceUnavailableError, AccountBusyError, PLATFORMS, CORE_PLATFORMS, COVERAGE,
 } = require('../src/index.cjs');
 
 const PROFILE = {
@@ -133,9 +133,33 @@ test('key handling', () => {
 });
 
 test('coverage constants', () => {
-  assert.equal(PLATFORMS.length, 9);
+  assert.equal(PLATFORMS.length, 17);
+  assert.equal(CORE_PLATFORMS.length, 9);
+  assert.ok(PLATFORMS.includes('telegram') && PLATFORMS.includes('spotify'));
   assert.equal(COVERAGE.post.length, 8);
   assert.ok(!COVERAGE.post.includes('linkedin'));
+  assert.deepEqual([...COVERAGE.profilePosts], [...CORE_PLATFORMS]);
   assert.deepEqual([...COVERAGE.postComments].sort(), ['facebook', 'instagram', 'reddit', 'tiktok', 'youtube']);
   assert.deepEqual([...COVERAGE.followers], ['tiktok']);
+  assert.deepEqual([...COVERAGE.search].sort(), ['instagram', 'threads', 'tiktok']);
+  assert.deepEqual([...COVERAGE.demographics], ['tiktok']);
+  assert.ok(COVERAGE.adsSearch.includes('google') && COVERAGE.postTranscript.includes('rumble'));
+});
+
+test('new endpoints send the documented request', async () => {
+  const ok = reply(200, { exists: true });
+  const { client, calls } = clientWith([ok, ok, ok, ok, ok]);
+  await client.search('tiktok', 'nike', { type: 'users', cursor: 'c1' });
+  assert.equal(calls[0].url.pathname, '/v1/search');
+  assert.deepEqual(Object.fromEntries(calls[0].url.searchParams), { platform: 'tiktok', query: 'nike', type: 'users', cursor: 'c1' });
+  await client.postTranscript('youtube', 'https://youtu.be/x');
+  assert.equal(calls[1].url.pathname, '/v1/post-transcript');
+  assert.equal(calls[1].url.searchParams.get('url'), 'https://youtu.be/x');
+  await client.demographics('tiktok', 'nike');
+  assert.equal(calls[2].url.pathname, '/v1/demographics');
+  await client.emails('instagram', 'garyvee');
+  assert.equal(calls[3].url.pathname, '/v1/emails');
+  await client.adsSearch('facebook', 'nike', { country: 'US' });
+  assert.equal(calls[4].url.pathname, '/v1/ads-search');
+  assert.deepEqual(Object.fromEntries(calls[4].url.searchParams), { platform: 'facebook', query: 'nike', country: 'US' });
 });

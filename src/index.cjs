@@ -2,11 +2,14 @@
 
 /* Client for the SocialLens API. Reference: https://sociallens.dev/docs */
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const DEFAULT_BASE_URL = 'https://api.sociallens.dev';
 
-/** Values accepted by the `platform` parameter. */
-const PLATFORMS = Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'reddit', 'linkedin', 'threads', 'pinterest']);
+/** Values accepted by the `platform` parameter on /v1/profile. The 8 newest networks (telegram onward) support the profile endpoint only. */
+const PLATFORMS = Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'reddit', 'linkedin', 'threads', 'pinterest', 'telegram', 'bluesky', 'truthsocial', 'cosmos', 'soundcloud', 'kwai', 'github', 'spotify']);
+
+/** The 9 original networks, which also support the richer post, comment and list endpoints. */
+const CORE_PLATFORMS = Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'reddit', 'linkedin', 'threads', 'pinterest']);
 
 /**
  * Which platforms each method supports. For reference: the client does not block a call,
@@ -15,10 +18,15 @@ const PLATFORMS = Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', '
 const COVERAGE = Object.freeze({
   profile: PLATFORMS,
   post: Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'reddit', 'threads', 'pinterest']),
-  profilePosts: PLATFORMS,
+  profilePosts: CORE_PLATFORMS,
   postComments: Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', 'reddit']),
   followers: Object.freeze(['tiktok']),
   following: Object.freeze(['tiktok']),
+  search: Object.freeze(['tiktok', 'instagram', 'threads']),
+  postTranscript: Object.freeze(['youtube', 'tiktok', 'instagram', 'x', 'reddit', 'facebook', 'rumble']),
+  demographics: Object.freeze(['tiktok']),
+  emails: Object.freeze(['instagram', 'tiktok', 'youtube', 'x', 'facebook']),
+  adsSearch: Object.freeze(['facebook', 'linkedin', 'tiktok', 'google']),
 });
 
 /** Values accepted by `cacheMaxAge`. */
@@ -119,7 +127,7 @@ class SocialLens {
   }
 
   /**
-   * GET /v1/profile. One public profile. All 9 platforms.
+   * GET /v1/profile. One public profile. All 17 platforms (the 8 newest are profile only).
    * `type` is for LinkedIn only: 'company' (default) or 'person' when `username` is a name and not a URL.
    */
   profile(platform, username, options = {}) {
@@ -184,6 +192,69 @@ class SocialLens {
       username,
       cursor: options.cursor,
       cache_max_age: options.cacheMaxAge,
+    });
+  }
+
+  /**
+   * GET /v1/search. Find profiles or content by keyword, one page per credit.
+   * `type: 'users'` finds profiles (TikTok, Instagram, Threads); `type: 'videos'` finds content (TikTok).
+   */
+  search(platform, query, options = {}) {
+    return this._request('search', {
+      platform,
+      query,
+      type: options.type || 'users',
+      cursor: options.cursor,
+    });
+  }
+
+  /**
+   * GET /v1/post-transcript. A video's transcript as text and timed segments.
+   * YouTube, TikTok, Instagram, X, Reddit, Facebook and Rumble.
+   */
+  postTranscript(platform, url, options = {}) {
+    return this._request('post-transcript', {
+      platform,
+      url,
+      fresh: options.fresh ? 1 : undefined,
+      cache_max_age: options.cacheMaxAge,
+    });
+  }
+
+  /** GET /v1/demographics. A profile's audience by country. TikTok only. */
+  demographics(platform, username, options = {}) {
+    return this._request('demographics', {
+      platform,
+      username,
+      fresh: options.fresh ? 1 : undefined,
+      cache_max_age: options.cacheMaxAge,
+    });
+  }
+
+  /**
+   * GET /v1/emails. Public contact emails of a creator. Costs 2 credits.
+   * Instagram, TikTok, YouTube, X and Facebook.
+   */
+  emails(platform, username, options = {}) {
+    return this._request('emails', {
+      platform,
+      username,
+      fresh: options.fresh ? 1 : undefined,
+      cache_max_age: options.cacheMaxAge,
+    });
+  }
+
+  /**
+   * GET /v1/ads-search. Public ads for a search term, one page per credit.
+   * Facebook, LinkedIn and TikTok return individual ads; Google returns advertisers.
+   * `country` (a two letter code, Facebook only) defaults to US.
+   */
+  adsSearch(platform, query, options = {}) {
+    return this._request('ads-search', {
+      platform,
+      query,
+      country: options.country,
+      cursor: options.cursor,
     });
   }
 
@@ -257,6 +328,7 @@ module.exports = {
   VERSION,
   DEFAULT_BASE_URL,
   PLATFORMS,
+  CORE_PLATFORMS,
   COVERAGE,
   CACHE_MAX_AGE,
   SocialLensError,

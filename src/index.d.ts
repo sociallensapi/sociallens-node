@@ -41,6 +41,7 @@ export interface Profile extends Envelope {
   private?: boolean | null;
   /** Exact when is_exact is true. null when a private profile exposes no public count. */
   followers?: number | null;
+  /** The figure the public page shows. Present only when it differs from followers (for example TikTok); omitted when the two would be equal. */
   followers_rounded?: number | null;
   is_exact?: boolean;
   following?: number | null;

@@ -1,7 +1,7 @@
 {
   "name": "sociallens",
-  "version": "0.2.0",
-  "description": "Official Node.js client for the SocialLens API: public social media profile, post and comment data from 9 networks as JSON.",
+  "version": "0.2.1",
+  "description": "Official Node.js client for the SocialLens API: public social media data from 17 networks as JSON (profiles, posts, comments, search, ads, transcripts, emails, demographics).",
   "main": "./src/index.cjs",
   "module": "./src/index.mjs",
   "types": "./src/index.d.ts",

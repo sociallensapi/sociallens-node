@@ -331,7 +331,7 @@ export class SocialLens {
   profile(platform: Platform, username: string, options?: ProfileOptions): Promise<Profile | LinkedInCompany | Subreddit>;
   /** GET /v1/post. All platforms except LinkedIn. */
   post(platform: Platform, url: string, options?: ReadOptions): Promise<Post>;
-  /** GET /v1/profile-posts. All 9 platforms. limit: 1 to 50, default 10. */
+  /** GET /v1/profile-posts. The 9 core networks. limit: 1 to 50, default 10. */
   profilePosts(platform: Platform, username: string, options?: PageOptions): Promise<ProfilePosts>;
   /** GET /v1/post-comments. TikTok, Instagram, YouTube, Facebook, Reddit. limit: 1 to 100, default 20. */
   postComments(platform: Platform, url: string, options?: PageOptions): Promise<PostComments>;

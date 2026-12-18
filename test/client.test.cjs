@@ -163,3 +163,19 @@ test('new endpoints send the documented request', async () => {
   assert.equal(calls[4].url.pathname, '/v1/ads-search');
   assert.deepEqual(Object.fromEntries(calls[4].url.searchParams), { platform: 'facebook', query: 'nike', country: 'US' });
 });
+
+test('profiles posts a JSON body and sends no query string', async () => {
+  const batch = reply(200, { platform: 'instagram', requested: 2, results: [], summary: {}, credits: {}, stopped_reason: null, fetched_at: 'x' });
+  const { client, calls } = clientWith([batch, batch, batch]);
+  await client.profiles('instagram', ['nasa', 'natgeo'], { fresh: true, cacheMaxAge: '7d' });
+  assert.equal(calls[0].url.pathname, '/v1/profiles');
+  assert.equal(calls[0].init.method, 'POST');
+  assert.equal([...calls[0].url.searchParams].length, 0);
+  assert.equal(calls[0].init.headers['Content-Type'], 'application/json');
+  assert.deepEqual(JSON.parse(calls[0].init.body), { platform: 'instagram', usernames: ['nasa', 'natgeo'], fresh: 1, cache_max_age: '7d' });
+  // a delimited string passes through unchanged; fresh/cacheMaxAge omitted when not set
+  await client.profiles('tiktok', 'nasa, natgeo');
+  assert.deepEqual(JSON.parse(calls[1].init.body), { platform: 'tiktok', usernames: 'nasa, natgeo' });
+  // bulk coverage is the 7 bulk platforms
+  assert.deepEqual([...COVERAGE.profiles], ['tiktok', 'instagram', 'youtube', 'x', 'facebook', 'threads', 'pinterest']);
+});

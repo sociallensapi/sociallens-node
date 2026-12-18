@@ -12,6 +12,8 @@ export type SearchPlatform = 'tiktok' | 'instagram' | 'threads';
 export type TranscriptPlatform = 'youtube' | 'tiktok' | 'instagram' | 'x' | 'reddit' | 'facebook' | 'rumble';
 /** Networks /v1/ads-search covers. */
 export type AdsPlatform = 'facebook' | 'linkedin' | 'tiktok' | 'google';
+/** Networks /v1/profiles (bulk) covers. */
+export type BulkPlatform = 'tiktok' | 'instagram' | 'youtube' | 'x' | 'facebook' | 'threads' | 'pinterest';
 
 export type CacheMaxAge = '1d' | '3d' | '7d' | '14d' | '30d';
 
@@ -298,6 +300,30 @@ export interface ClientOptions {
   fetch?: typeof fetch;
 }
 
+/** One entry of a bulk read. `status` is 'ok', 'not_found' or 'error'. An 'ok' item also carries the full profile fields (nickname, followers, is_exact, following, bio, avatar, and so on), identical to a single profile() read. */
+export interface BulkProfileItem {
+  status: 'ok' | 'not_found' | 'error';
+  exists?: boolean;
+  username?: string;
+  platform?: Platform;
+  /** Present only when status is 'error', for example 'source_unavailable'. */
+  error?: string;
+  [key: string]: unknown;
+}
+
+/** Result of profiles(): a batch of reads for one platform. */
+export interface BulkProfiles {
+  platform: Platform;
+  /** How many valid, de-duplicated handles were processed (at most 25). */
+  requested: number;
+  results: BulkProfileItem[];
+  summary: { read: number; not_found: number; errors: number; charged: number };
+  credits: { charged: number; balance: number; free_reads_total: number; free_reads_left: number };
+  /** null when the whole batch ran; otherwise why it stopped early, for example 'no_credits'. */
+  stopped_reason: string | null;
+  fetched_at: string;
+}
+
 export interface ReadOptions {
   /** Skip the short read cache. */
   fresh?: boolean;
@@ -330,6 +356,8 @@ export class SocialLens {
   ping(): Promise<Ping>;
   /** GET /v1/profile. All 17 platforms (the 8 newest are profile only). */
   profile(platform: Platform, username: string, options?: ProfileOptions): Promise<Profile | LinkedInCompany | Subreddit>;
+  /** POST /v1/profiles. Read up to 25 public profiles in one call. TikTok, Instagram, YouTube, X, Facebook, Threads, Pinterest. Charged per profile returned; not-found and errors are free. */
+  profiles(platform: BulkPlatform, usernames: string[] | string, options?: ReadOptions): Promise<BulkProfiles>;
   /** GET /v1/post. All platforms except LinkedIn. */
   post(platform: Platform, url: string, options?: ReadOptions): Promise<Post>;
   /** GET /v1/profile-posts. The 9 core networks. limit: 1 to 50, default 10. */

@@ -2,7 +2,7 @@
 
 /* Client for the SocialLens API. Reference: https://sociallens.dev/docs */
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const DEFAULT_BASE_URL = 'https://api.sociallens.dev';
 
 /** Values accepted by the `platform` parameter on /v1/profile. The 8 newest networks (telegram onward) support the profile endpoint only. */
@@ -17,6 +17,7 @@ const CORE_PLATFORMS = Object.freeze(['tiktok', 'instagram', 'youtube', 'faceboo
  */
 const COVERAGE = Object.freeze({
   profile: PLATFORMS,
+  profiles: Object.freeze(['tiktok', 'instagram', 'youtube', 'x', 'facebook', 'threads', 'pinterest']),
   post: Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'reddit', 'threads', 'pinterest']),
   profilePosts: CORE_PLATFORMS,
   postComments: Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', 'reddit']),
@@ -140,6 +141,25 @@ class SocialLens {
     });
   }
 
+  /**
+   * POST /v1/profiles. Read up to 25 public profiles in one call.
+   * One platform per call: tiktok, instagram, youtube, x, facebook, threads, pinterest.
+   * `usernames` is an array of handles, or a single string separated by commas, spaces,
+   * semicolons or newlines; duplicates are removed and the list is capped at 25 by the API.
+   * Charged one credit per profile returned; not-found handles and source errors are free.
+   * If the balance runs out partway through, the call stops and `stopped_reason` is set;
+   * the body is still HTTP 200, so read `stopped_reason` rather than catching an error here.
+   * Resolves to the batch body: platform, requested, results[], summary, credits,
+   * stopped_reason and fetched_at. Each result item has status 'ok', 'not_found' or 'error';
+   * an 'ok' item carries the full profile fields.
+   */
+  profiles(platform, usernames, options = {}) {
+    const body = { platform, usernames };
+    if (options.fresh) body.fresh = 1;
+    if (options.cacheMaxAge !== undefined && options.cacheMaxAge !== null) body.cache_max_age = options.cacheMaxAge;
+    return this._request('profiles', {}, { method: 'POST', body });
+  }
+
   /** GET /v1/post. One public post or video by URL. All platforms except LinkedIn. */
   post(platform, url, options = {}) {
     return this._request('post', {
@@ -258,7 +278,8 @@ class SocialLens {
     });
   }
 
-  async _request(path, params) {
+  async _request(path, params, options = {}) {
+    const method = options.method || 'GET';
     const url = new URL(`${this.baseUrl}/v1/${path}`);
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined && value !== null) url.searchParams.set(key, String(value));
@@ -271,7 +292,12 @@ class SocialLens {
       let response;
       let text;
       try {
-        response = await this._fetch(url.toString(), { method: 'GET', headers: this._headers, signal: controller.signal });
+        const init = { method, headers: this._headers, signal: controller.signal };
+        if (method === 'POST') {
+          init.headers = { ...this._headers, 'Content-Type': 'application/json' };
+          init.body = JSON.stringify(options.body ?? {});
+        }
+        response = await this._fetch(url.toString(), init);
         text = await response.text();
       } catch (cause) {
         const reason = controller.signal.aborted ? `timed out after ${this.timeout} ms` : String((cause && cause.message) || cause);

@@ -23,6 +23,9 @@ import { SocialLens } from 'sociallens';
 const client = new SocialLens('YOUR_API_KEY'); // or set SOCIALLENS_API_KEY and call new SocialLens()
 
 const profile = await client.profile('instagram', 'nasa');
+
+const batch = await client.profiles('instagram', ['nasa', 'natgeo']); // up to 25 in one call
+for (const item of batch.results) console.log(item.status, item.username, item.followers);
 console.log(profile.followers, profile.is_exact);
 
 const post = await client.post('tiktok', 'https://www.tiktok.com/@tiktok/video/7106594312292453675');
@@ -51,6 +54,7 @@ Get a free key at https://sociallens.dev/register. Keep the key on the server: d
 | --- | --- | --- |
 | `ping()` | `GET /v1/ping` | Checks the key. Free |
 | `profile(platform, username, options)` | `GET /v1/profile` | All 17 |
+| `profiles(platform, usernames, options)` | `POST /v1/profiles` | Up to 25 per call: TikTok, Instagram, YouTube, X, Facebook, Threads, Pinterest |
 | `post(platform, url, options)` | `GET /v1/post` | All except LinkedIn (8) |
 | `profilePosts(platform, username, options)` | `GET /v1/profile-posts` | 9 core networks |
 | `postComments(platform, url, options)` | `GET /v1/post-comments` | TikTok, Instagram, YouTube, Facebook, Reddit |

@@ -7,7 +7,7 @@ export type Platform =
   | 'soundcloud' | 'kwai' | 'github' | 'spotify';
 
 /** Networks /v1/search covers. */
-export type SearchPlatform = 'tiktok' | 'instagram' | 'threads';
+export type SearchPlatform = 'tiktok' | 'instagram' | 'threads' | 'youtube' | 'x' | 'reddit';
 /** Networks /v1/post-transcript covers. */
 export type TranscriptPlatform = 'youtube' | 'tiktok' | 'instagram' | 'x' | 'reddit' | 'facebook' | 'rumble';
 /** Networks /v1/ads-search covers. */
@@ -278,7 +278,7 @@ export interface AdsSearchResults {
 }
 
 export interface SearchOptions {
-  /** 'users' (default) finds profiles; 'videos' finds content (TikTok). */
+  /** 'users' (default) finds profiles; 'videos' finds content (TikTok, YouTube, X, Reddit). */
   type?: 'users' | 'videos';
   cursor?: string;
 }
@@ -368,7 +368,7 @@ export class SocialLens {
   followers(username: string, options?: FollowOptions): Promise<FollowList>;
   /** GET /v1/following. TikTok only. */
   following(username: string, options?: FollowOptions): Promise<FollowList>;
-  /** GET /v1/search. Find profiles or content by keyword. TikTok, Instagram, Threads. */
+  /** GET /v1/search. Find profiles or content by keyword. type=users: TikTok, Instagram, Threads. type=videos: TikTok, YouTube, X, Reddit. */
   search(platform: SearchPlatform, query: string, options?: SearchOptions): Promise<SearchResults>;
   /** GET /v1/post-transcript. YouTube, TikTok, Instagram, X, Reddit, Facebook, Rumble. */
   postTranscript(platform: TranscriptPlatform, url: string, options?: ReadOptions): Promise<Transcript>;

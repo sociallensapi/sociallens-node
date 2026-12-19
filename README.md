@@ -60,7 +60,7 @@ Get a free key at https://sociallens.dev/register. Keep the key on the server: d
 | `postComments(platform, url, options)` | `GET /v1/post-comments` | TikTok, Instagram, YouTube, Facebook, Reddit |
 | `followers(username, options)` | `GET /v1/followers` | TikTok |
 | `following(username, options)` | `GET /v1/following` | TikTok |
-| `search(platform, query, options)` | `GET /v1/search` | TikTok, Instagram, Threads |
+| `search(platform, query, options)` | `GET /v1/search` | TikTok, Instagram, Threads (users); TikTok, YouTube, X, Reddit (videos) |
 | `postTranscript(platform, url, options)` | `GET /v1/post-transcript` | YouTube, TikTok, Instagram, X, Reddit, Facebook, Rumble |
 | `demographics(platform, username, options)` | `GET /v1/demographics` | TikTok |
 | `emails(platform, username, options)` | `GET /v1/emails` | Instagram, TikTok, YouTube, X, Facebook (2 credits) |

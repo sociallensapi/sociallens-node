@@ -23,7 +23,7 @@ const COVERAGE = Object.freeze({
   postComments: Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', 'reddit']),
   followers: Object.freeze(['tiktok']),
   following: Object.freeze(['tiktok']),
-  search: Object.freeze(['tiktok', 'instagram', 'threads']),
+  search: Object.freeze(['tiktok', 'instagram', 'threads', 'youtube', 'x', 'reddit']),
   postTranscript: Object.freeze(['youtube', 'tiktok', 'instagram', 'x', 'reddit', 'facebook', 'rumble']),
   demographics: Object.freeze(['tiktok']),
   emails: Object.freeze(['instagram', 'tiktok', 'youtube', 'x', 'facebook']),

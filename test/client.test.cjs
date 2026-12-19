@@ -141,7 +141,7 @@ test('coverage constants', () => {
   assert.deepEqual([...COVERAGE.profilePosts], [...CORE_PLATFORMS]);
   assert.deepEqual([...COVERAGE.postComments].sort(), ['facebook', 'instagram', 'reddit', 'tiktok', 'youtube']);
   assert.deepEqual([...COVERAGE.followers], ['tiktok']);
-  assert.deepEqual([...COVERAGE.search].sort(), ['instagram', 'threads', 'tiktok']);
+  assert.deepEqual([...COVERAGE.search].sort(), ['instagram', 'reddit', 'threads', 'tiktok', 'x', 'youtube']);
   assert.deepEqual([...COVERAGE.demographics], ['tiktok']);
   assert.ok(COVERAGE.adsSearch.includes('google') && COVERAGE.postTranscript.includes('rumble'));
 });

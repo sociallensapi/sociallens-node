@@ -48,6 +48,12 @@ const { SocialLens } = require('sociallens');
 
 Get a free key at https://sociallens.dev/register. Keep the key on the server: do not ship it in browser code.
 
+## Cookbook
+
+Task-focused recipes in curl, Python and Node (exact follower counts, bulk profiles, posts and
+engagement, search, transcripts, creator emails, ad library, and wiring the MCP server into an
+assistant) are in [COOKBOOK.md](COOKBOOK.md).
+
 ## Methods
 
 | Method | Endpoint | Networks |
